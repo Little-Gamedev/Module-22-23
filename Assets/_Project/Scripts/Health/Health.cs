@@ -36,4 +36,15 @@ public class Health
         if (_currentHealth < 0)
             _currentHealth = 0;
     }
+
+    public void Heal(int health)
+    {
+        if (IsDead)
+            return;
+
+        _currentHealth += health;
+
+        if (_currentHealth > _maxHealth)
+            _currentHealth = _maxHealth;
+    }
 }

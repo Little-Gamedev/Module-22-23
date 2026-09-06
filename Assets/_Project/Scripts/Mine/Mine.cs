@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 public class Mine : MonoBehaviour
@@ -7,19 +8,14 @@ public class Mine : MonoBehaviour
     [SerializeField] private float _explosionDelay = 1f;
     [SerializeField] private int _damage = 40;
 
-    [SerializeField] private GameObject _explosionParticlePrefab;
-    [SerializeField] private float _particleDestroyDelay = 3f;
-
     private bool _isActivated;
-    private float _explosionTimer;
+
+    public bool IsExploded { get; private set; }
 
     private void Update()
     {
         if (_isActivated)
-        {
-            UpdateExplosionTimer();
             return;
-        }
 
         TryActivate();
     }
@@ -41,20 +37,20 @@ public class Mine : MonoBehaviour
     private void Activate()
     {
         _isActivated = true;
-        _explosionTimer = _explosionDelay;
+
+        StartCoroutine(ExplosionDelay());
     }
 
-    private void UpdateExplosionTimer()
+    private IEnumerator ExplosionDelay()
     {
-        _explosionTimer -= Time.deltaTime;
+        yield return new WaitForSeconds(_explosionDelay);
 
-        if (_explosionTimer <= 0)
-            Explode();
+        Explode();
     }
 
     private void Explode()
     {
-        SpawnExplosionParticle();
+        IsExploded = true;
 
         Collider[] hits = Physics.OverlapSphere(transform.position, _explosionRadius);
 
@@ -63,26 +59,16 @@ public class Mine : MonoBehaviour
             if (hit.TryGetComponent(out IDamageable damageable))
                 damageable.TakeDamage(_damage);
         }
-
-        Destroy(gameObject);
-    }
-
-    private void SpawnExplosionParticle()
-    {
-        if (_explosionParticlePrefab == null)
-            return;
-
-        GameObject explosionParticle = Instantiate(_explosionParticlePrefab, transform.position, Quaternion.identity);
-
-        Destroy(explosionParticle, _particleDestroyDelay);
     }
 
     private void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.yellow;
+
         Gizmos.DrawWireSphere(transform.position, _activationRadius);
 
         Gizmos.color = Color.red;
+
         Gizmos.DrawWireSphere(transform.position, _explosionRadius);
     }
 }

@@ -9,7 +9,7 @@ public class TargetMarker : MonoBehaviour
     public void Show(Vector3 position)
     {
         if (_currentMarker == null)
-            _currentMarker = Instantiate(_markerPrefab, position, Quaternion.identity);
+            _currentMarker = Instantiate(_markerPrefab, position, Quaternion.identity, transform);
         else
             _currentMarker.transform.position = position;
 
